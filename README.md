@@ -4,106 +4,102 @@
 
 ## Мета роботи
 
-Реалізувати базові автоматизовані тести для перевірки авторизації у вебзастосунку:
+Проєкт використовується для двох лабораторних робіт:
 
-- успішний вхід у систему;
-- невдалий вхід із неправильним паролем;
-- перевірка переходу на сторінку Dashboard після входу.
+- ЛР3: створення автоматизованих UI-тестів для OrangeHRM;
+- ЛР4: інтеграція автоматизованого тестування у GitHub Actions.
 
 ## Структура проєкту
 
 ```text
 .
+|-- .github
+|   `-- workflows
+|       `-- test.yml
+|-- tests
+|   `-- test_orangehrm_login.py
 |-- conftest.py
 |-- pytest.ini
 |-- requirements.txt
 |-- README.md
-|-- REPORT_TEXT.md
-`-- tests
-    `-- test_orangehrm_login.py
+`-- REPORT_TEXT_LR4.md
 ```
+
+## Що перевіряють тести
+
+1. Успішний вхід у систему.
+2. Невдалий вхід із неправильним паролем.
+3. Перехід на сторінку Dashboard після авторизації.
 
 ## Технології
 
 - Python 3
 - Selenium WebDriver
 - pytest
+- GitHub Actions
 
-## Сайт для тестування
+## Дані для тестування
 
-- URL: `https://opensource-demo.orangehrmlive.com/web/index.php/auth/login`
+- Сайт: `https://opensource-demo.orangehrmlive.com/web/index.php/auth/login`
 - Логін: `Admin`
 - Пароль: `admin123`
 
-## Опис тестів
-
-### 1. Successful login
-
-Тест відкриває сторінку входу, вводить коректні облікові дані та перевіряє:
-
-- що після входу відкривається URL сторінки Dashboard;
-- що у верхній панелі відображається ім'я користувача.
-
-### 2. Login with invalid password
-
-Тест вводить правильний логін і неправильний пароль та перевіряє:
-
-- що на сторінці з'являється повідомлення `Invalid credentials`;
-- що користувач залишається на сторінці входу.
-
-### 3. Redirect to dashboard after login
-
-Тест виконує вхід і перевіряє:
-
-- що відкрилася точна адреса сторінки Dashboard;
-- що пункт меню Dashboard активний і сторінка успішно відображена.
-
-## Як запустити проєкт
+## Локальний запуск
 
 ### 1. Створити віртуальне середовище
 
-```bash
+```powershell
 python -m venv .venv
 ```
 
-### 2. Активувати віртуальне середовище
+### 2. Активувати середовище
 
-Для Windows PowerShell:
-
-```bash
+```powershell
 .venv\Scripts\Activate.ps1
-```
-
-Для Windows CMD:
-
-```bash
-.venv\Scripts\activate.bat
 ```
 
 ### 3. Встановити залежності
 
-```bash
+```powershell
 python -m pip install -r requirements.txt
 ```
 
 ### 4. Запустити тести
 
-```bash
-python -m pytest
-```
-
-Або у більш детальному режимі:
-
-```bash
+```powershell
 python -m pytest -v
 ```
 
-## Додатково
+Для headless-режиму:
 
-- У проєкті використані **явні очікування** через `WebDriverWait`.
-- Для запуску потрібен встановлений браузер **Google Chrome**.
-- Selenium Manager автоматично підбере відповідний драйвер для браузера.
+```powershell
+$env:HEADLESS='true'; python -m pytest -v
+```
 
-## Очікуваний результат
+## Налаштування GitHub Actions
 
-Після запуску `pytest` у терміналі має відобразитися інформація про виконання трьох тестів та їхній статус: `PASSED` або `FAILED`.
+Для автоматичного запуску тестів використовується workflow:
+
+- файл: `.github/workflows/test.yml`;
+- події запуску: `push`, `pull_request`, `workflow_dispatch`;
+- середовище: `ubuntu-latest`;
+- Python: `3.11`;
+- браузер: Google Chrome;
+- запуск тестів: `python -m pytest -v`.
+
+У workflow передається змінна середовища `HEADLESS=true`, тому тести працюють у режимі без графічного інтерфейсу. Також використовується `CHROME_BIN`, який вказує Selenium, де шукати браузер у GitHub Actions.
+
+## Як перевірити CI
+
+1. Завантажити проєкт у GitHub-репозиторій.
+2. Додати й закомітити файл `.github/workflows/test.yml`.
+3. Виконати `git push`.
+4. Відкрити вкладку `Actions` у GitHub.
+5. Переконатися, що workflow `Run Selenium Tests` завершився зі статусом `Success`.
+
+## Що потрібно показати у звіті
+
+- сторінку репозиторію GitHub;
+- вкладку `Actions` із зеленим успішним workflow;
+- лог кроку `Run tests`, де видно запуск `pytest`;
+- підсумок виконання тестів.

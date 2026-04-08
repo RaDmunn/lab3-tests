@@ -19,13 +19,22 @@ CHROME_PATHS = (
 
 
 def get_chrome_path():
+    chrome_bin = os.getenv("CHROME_BIN")
+    if chrome_bin:
+        chrome_path = Path(chrome_bin)
+        if chrome_path.exists():
+            return chrome_path
+
     for path in CHROME_PATHS:
         if path.exists():
             return path
 
-    raise FileNotFoundError(
-        "Google Chrome was not found. Install Chrome or update CHROME_PATHS in conftest.py."
-    )
+    if os.name == "nt":
+        raise FileNotFoundError(
+            "Google Chrome was not found. Install Chrome or set CHROME_BIN in the environment."
+        )
+
+    return None
 
 
 def get_chromedriver_path(browser_path):
@@ -35,8 +44,6 @@ def get_chromedriver_path(browser_path):
         str(manager_binary),
         "--browser",
         "chrome",
-        "--browser-path",
-        str(browser_path),
         "--cache-path",
         str(SELENIUM_CACHE_DIR),
         "--language-binding",
@@ -44,6 +51,9 @@ def get_chromedriver_path(browser_path):
         "--output",
         "json",
     ]
+
+    if browser_path is not None:
+        command.extend(["--browser-path", str(browser_path)])
 
     creationflags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
     completed = subprocess.run(
@@ -62,19 +72,26 @@ def get_chromedriver_path(browser_path):
 def driver():
     options = Options()
     browser_path = get_chrome_path()
+    headless_enabled = os.getenv("HEADLESS", "false").lower() == "true"
 
-    if os.getenv("HEADLESS", "false").lower() == "true":
+    if headless_enabled:
         options.add_argument("--headless=new")
 
     options.add_argument("--lang=en-US")
     options.add_argument("--window-size=1920,1080")
     options.add_argument("--disable-gpu")
+    options.add_argument("--disable-features=Translate")
     options.add_argument("--disable-background-networking")
     options.add_argument("--disable-notifications")
-    options.add_argument("--disable-features=Translate")
-    options.add_experimental_option("excludeSwitches", ["enable-logging"])
     options.add_experimental_option("prefs", {"intl.accept_languages": "en,en_US"})
-    options.binary_location = str(browser_path)
+    options.add_experimental_option("excludeSwitches", ["enable-logging"])
+
+    if headless_enabled or os.name != "nt":
+        options.add_argument("--no-sandbox")
+        options.add_argument("--disable-dev-shm-usage")
+
+    if browser_path is not None:
+        options.binary_location = str(browser_path)
 
     service = Service(executable_path=get_chromedriver_path(browser_path))
     driver = webdriver.Chrome(service=service, options=options)
