@@ -38,6 +38,12 @@ def get_chrome_path():
 
 
 def get_chromedriver_path(browser_path):
+    chromedriver_bin = os.getenv("CHROMEDRIVER_BIN")
+    if chromedriver_bin:
+        chromedriver_path = Path(chromedriver_bin)
+        if chromedriver_path.exists():
+            return str(chromedriver_path)
+
     SELENIUM_CACHE_DIR.mkdir(exist_ok=True)
     manager_binary = SeleniumManager._get_binary()
     command = [

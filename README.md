@@ -84,10 +84,11 @@ $env:HEADLESS='true'; python -m pytest -v
 - події запуску: `push`, `pull_request`, `workflow_dispatch`;
 - середовище: `ubuntu-latest`;
 - Python: `3.11`;
-- браузер: Google Chrome;
+- браузер: стабільний Google Chrome for Testing;
+- драйвер: сумісний ChromeDriver, встановлений у workflow;
 - запуск тестів: `python -m pytest -v`.
 
-У workflow передається змінна середовища `HEADLESS=true`, тому тести працюють у режимі без графічного інтерфейсу. Також використовується `CHROME_BIN`, який вказує Selenium, де шукати браузер у GitHub Actions.
+У workflow передаються змінні середовища `HEADLESS=true`, `CHROME_BIN` і `CHROMEDRIVER_BIN`, тому тести працюють у headless-режимі та використовують сумісну пару браузер + драйвер у GitHub Actions.
 
 ## Як перевірити CI
 
